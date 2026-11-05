@@ -509,6 +509,10 @@ public class RobotContainer {
 		if (!SubsystemConstants.useDrive) {
 			return;
 		}
+		m_table.putValue("joyStickMoveY", NetworkTableValue.makeDouble(ControllerConstants.m_driveJoystick.getRawAxis(1)));
+		m_table.putValue("joyStickMoveX", NetworkTableValue.makeDouble(ControllerConstants.m_driveJoystick.getRawAxis(0)));
+		m_table.putValue("joyStickRotateX", NetworkTableValue.makeDouble(ControllerConstants.m_driveJoystick.getRawAxis(4)));
+		
 		double rot = m_drivetrain.getState().Pose.getRotation().getDegrees();
 		m_limelightSubsystem.updateRobotOrientation(rot);
 

@@ -33,8 +33,8 @@ public final class Constants {
         public static final boolean useClimber = true;
         public static final boolean useHood = true;
         public static final boolean signalLoggerOn = false;
-        public static final boolean demoMode = true;
-    }
+        public static final boolean demoMode = false;
+    }                      
 
     public static class PortConstants {
         public static final int turretLimitPort = 11;
