@@ -40,7 +40,6 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
@@ -296,6 +295,7 @@ public class RobotContainer {
 		}
 
 		if (SubsystemConstants.useShooter) {
+			ControllerConstants.yuckTrigger.whileTrue(m_shooterSubsystem.FixedShooter(ShooterConstants.yuckSpeed));
 			// ControllerConstants.setShooterTrigger.whileTrue(m_shooterSubsystem.fixedShooter());
 			// ControllerConstants.stopShooterTrigger.whileTrue(m_shooterSubsystem.stopShooter());
 			ControllerConstants.ShooterNetworkTablesModeTrigger.whileTrue(m_shooterSubsystem.AdjustableShooter());
@@ -304,6 +304,7 @@ public class RobotContainer {
 
 		if (SubsystemConstants.useHopper) {
 			ControllerConstants.manualHopperTrigger.whileTrue(m_hopperSubsystem.RunHopper());
+			ControllerConstants.yuckTrigger.whileTrue(m_hopperSubsystem.YuckHopper());
 		}
 		if (SubsystemConstants.useHopper && SubsystemConstants.useShooter) {
 
@@ -338,10 +339,12 @@ public class RobotContainer {
 		}
 
 		if (!SubsystemConstants.demoMode) {
-		ControllerConstants.magicShooterTrigger.onTrue(startShooter());
-		if (SubsystemConstants.useHopper) {
-			ControllerConstants.magicShooterTrigger.onFalse(cancelHopper());
-			// TODO:allow canceling if there is no hopper
+			ControllerConstants.magicShooterTrigger.onTrue(startShooter());
+			ControllerConstants.oldMagicShooterTrigger.onTrue(oldStartShooter());
+			if (SubsystemConstants.useHopper) {
+				ControllerConstants.magicShooterTrigger.onFalse(cancelHopper());
+				ControllerConstants.oldMagicShooterTrigger.onFalse(cancelHopper());
+				// TODO:allow canceling if there is no hopper
 			}
 		}
 
@@ -458,6 +461,9 @@ public class RobotContainer {
 
 	public Command startShooter() {
 		ParallelCommandGroup output = new ParallelCommandGroup();
+		if (SubsystemConstants.useHopper) {
+			output.addCommands(m_hopperSubsystem.HackHopper());
+		}
 		if (SubsystemConstants.useShooter) {
 			output.addCommands(m_shooterSubsystem.MagicShooter(this::getMagicShooterSpeed));
 		}
@@ -469,6 +475,24 @@ public class RobotContainer {
 		}
 		if (SubsystemConstants.useHopper) {
 			output.addCommands(m_hopperSubsystem.MagicHopper(this::readyToShoot));
+		}
+		return output;
+
+	}
+
+	public Command oldStartShooter() {
+		ParallelCommandGroup output = new ParallelCommandGroup();
+		if (SubsystemConstants.useShooter) {
+			output.addCommands(m_shooterSubsystem.MagicShooter(this::getMagicShooterSpeed));
+		}
+		if (SubsystemConstants.useTurret) {
+			output.addCommands(m_turretSubsystem.MagicTurret(this::getMagicTurretAngle));
+		}
+		if (SubsystemConstants.useHood) {
+			output.addCommands(m_hoodSubsystem.MagicHood(this::getMagicHoodPosition));
+		}
+		if (SubsystemConstants.useHopper) {
+			output.addCommands(m_hopperSubsystem.OldMagicHopper(this::readyToShoot));
 		}
 		return output;
 

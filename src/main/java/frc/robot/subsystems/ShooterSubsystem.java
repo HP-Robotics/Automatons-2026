@@ -18,11 +18,13 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.NetworkTableValue;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.StartEndCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants.ControllerConstants;
 import frc.robot.Constants.MotorIDConstants;
 import frc.robot.Constants.ShooterConstants;
 
@@ -32,6 +34,10 @@ public class ShooterSubsystem extends SubsystemBase {
     public NetworkTable m_table = NetworkTableInstance.getDefault().getTable("ShooterSubsystem");
     double m_velocity = 0.0;
     double shooterSetpoint;
+    private Boolean m_isReady = false;
+	private int m_ballsShot = -1;
+	private double m_totalTime = 0.00;
+    private Timer m_shotTimer = new Timer();
 
     public ShooterSubsystem() {
         final TalonFXConfiguration leftMotorConfigs = new TalonFXConfiguration()
@@ -64,6 +70,9 @@ public class ShooterSubsystem extends SubsystemBase {
         m_shooterMotor2.getConfigurator().apply(rightMotorConfigs);
         m_shooterMotor2.setControl(new Follower(MotorIDConstants.shooterMotorLeft, MotorAlignmentValue.Opposed));
         m_table.putValue("speedToSet", NetworkTableValue.makeDouble(ShooterConstants.defaultShootingSpeed));
+
+        m_shotTimer.stop();
+        m_shotTimer.reset();
     }
     // shooter modes: magic mode, fixed speed, network tables, stopped, idle
 
@@ -116,8 +125,36 @@ public class ShooterSubsystem extends SubsystemBase {
     public void periodic() {
         m_table.putValue("motorSpeed",
                 NetworkTableValue.makeDouble(m_shooterMotor1.getRotorVelocity().getValueAsDouble()));
+        m_table.putValue("testMotorSpeed",
+                NetworkTableValue.makeDouble(m_shooterMotor1.getVelocity().getValueAsDouble()));
         m_table.putValue("atSpeed", NetworkTableValue.makeBoolean(atSpeed(ShooterConstants.shooterErrorThreshold)));
         m_table.putValue("atStableSpeed", NetworkTableValue.makeBoolean(atSpeed(ShooterConstants.shooterStableErrorThreshold)));
+
+        
+		
+	if (ControllerConstants.magicShooterTrigger.getAsBoolean()) {
+		if (atSpeed(ShooterConstants.shooterErrorThreshold)) {
+			m_isReady = true;
+		} else if (!atSpeed(ShooterConstants.its_liKe_the_error_ThreshOld_But_ReaLly_Long_And_Tells_Us_If_The_Shooter_Wheel_SpEed_Is_Below_THe_Speed_ThAt_Is_When_The_SHooter_Wheel_Is_At_ThE_Speed_For_Shooting_OH_WAIT_It_ActUally_Is_WheN_The_ShoOtEr_WheeL_Speed_Is_At_The_Speed_When_We_Think_We_have_made_a_shot) && m_isReady == true) {
+			if (m_shotTimer.isRunning()) {
+				m_shotTimer.stop();
+				m_totalTime = m_totalTime + m_shotTimer.get();
+			}
+			m_ballsShot ++;
+            System.out.println("I've been shot" + m_shotTimer.get());
+			m_isReady = false;
+			m_shotTimer.restart();
+            if (m_ballsShot > 0) { 
+				System.out.println((m_ballsShot / m_totalTime)+" balls per second");
+                m_table.putValue("ballsPerSecond", NetworkTableValue.makeDouble(m_ballsShot / m_totalTime));
+                m_table.putValue("ballShot", NetworkTableValue.makeDouble(m_ballsShot+1));
+			}
+		}
+	} else {
+            m_shotTimer.stop();
+			m_ballsShot = -1;
+			m_totalTime = 0.00;
+		}
     }
 
     public Command FixedShooter(double speed) {

@@ -2,8 +2,6 @@
 package frc.robot.subsystems;
 
 import java.util.function.BooleanSupplier;
-import java.util.function.DoubleSupplier;
-
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
@@ -12,6 +10,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.StartEndCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -21,6 +20,7 @@ import frc.robot.Constants.MotorIDConstants;
 public class HopperSubsystem extends SubsystemBase {
     TalonFX m_hopperMotor;
     TalonFX m_uplifterMotor;
+    public boolean m_isNotReady = true;
     final TalonFXConfiguration m_uplifterMotorConfigs = new TalonFXConfiguration()
             .withMotorOutput(new MotorOutputConfigs()
                     .withInverted(InvertedValue.Clockwise_Positive))
@@ -38,6 +38,10 @@ public class HopperSubsystem extends SubsystemBase {
     public Command MagicHopper(BooleanSupplier readyToShoot) {
         return new RunCommand(() -> {
             if (readyToShoot.getAsBoolean()) {
+                m_isNotReady = false;
+            }
+
+            if (!m_isNotReady) {
                 runHopper(HopperConstants.spinnerSpeed, HopperConstants.uplifterSpeed);
             }
             else {
@@ -47,6 +51,20 @@ public class HopperSubsystem extends SubsystemBase {
         }, this).finallyDo(this::stopHopper);
 
     }
+
+    public Command OldMagicHopper(BooleanSupplier readyToShoot) {
+        return new RunCommand(() -> {
+            if (readyToShoot.getAsBoolean()) {
+                runHopper(HopperConstants.spinnerSpeed, HopperConstants.uplifterSpeed);
+            }
+            else {
+                runHopper(HopperConstants.spinnerSpeed, HopperConstants.reverseUplifterSpeed);
+            }
+
+        }, this).finallyDo(this::stopHopper);
+
+    }
+
     public void runHopper(double spinnerSpeed, double uplifterSpeed) {
         m_hopperMotor.set(spinnerSpeed);
         m_uplifterMotor.setControl(new VelocityTorqueCurrentFOC(uplifterSpeed));
@@ -70,5 +88,19 @@ public class HopperSubsystem extends SubsystemBase {
                     this.stopHopper();
                 }, this);
     }
+    public Command YuckHopper() {
+        return new StartEndCommand(
+                () -> {
+                    this.runHopper(-HopperConstants.spinnerSpeed, HopperConstants.reverseUplifterSpeed);
+                },
+                () -> {
+                    this.stopHopper();
+                }, this);
+    }
 
+    public Command HackHopper() {
+        return new InstantCommand(() -> {
+            m_isNotReady = true;
+        });
+    }
 }

@@ -54,7 +54,7 @@ public class TunerConstants {
 
         // The stator current at which the wheels start to slip;
         // This needs to be tuned to your individual robot
-        private static final Current kSlipCurrent = Amps.of(120); // TODO: tune
+        private static final Current kSlipCurrent = Amps.of(90); // TODO: tune
 
         // Initial configs for the drive and steer motors and the azimuth encoder; these
         // cannot be null.
@@ -62,19 +62,19 @@ public class TunerConstants {
         // documentation.
         private static final TalonFXConfiguration driveInitialConfigs = new TalonFXConfiguration()
                         .withCurrentLimits(
-                                       new CurrentLimitsConfigs()
+                                        new CurrentLimitsConfigs()
                                                         // Swerve azimuth does not require much torque output, so we can
                                                         // set a
                                                         // relatively low
                                                         // stator current limit to help avoid brownouts without
                                                         // impacting performance.
-                                                        //.withStatorCurrentLimit(Amps.of(36))
-                                                        //.withStatorCurrentLimitEnable(true))
-                                                        .withSupplyCurrentLimit(70)
+                                                        // .withStatorCurrentLimit(Amps.of(36))
+                                                        // .withStatorCurrentLimitEnable(true))
+                                                        .withSupplyCurrentLimit(60)
                                                         .withSupplyCurrentLimitEnable(true)
                                                         .withSupplyCurrentLowerLimit(40)
                                                         .withSupplyCurrentLowerTime(.5))
-                                                        
+
                         .withClosedLoopRamps(new ClosedLoopRampsConfigs().withTorqueClosedLoopRampPeriod(0.01))
                         .withMotorOutput(new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Coast))
                         .withTorqueCurrent(new TorqueCurrentConfigs().withTorqueNeutralDeadband(2.0));
@@ -152,7 +152,7 @@ public class TunerConstants {
         private static final int kFrontLeftDriveMotorId = 12;
         private static final int kFrontLeftSteerMotorId = 13;
         private static final int kFrontLeftEncoderId = 21;
-        private static final Angle kFrontLeftEncoderOffset = Rotations.of(-0.415634765625); //-0.400634765625
+        private static final Angle kFrontLeftEncoderOffset = Rotations.of(-0.415634765625); // -0.400634765625
         private static final boolean kFrontLeftSteerMotorInverted = false;
         private static final boolean kFrontLeftEncoderInverted = false;
 
@@ -163,7 +163,7 @@ public class TunerConstants {
         private static final int kFrontRightDriveMotorId = 14;
         private static final int kFrontRightSteerMotorId = 15;
         private static final int kFrontRightEncoderId = 22;
-        private static final Angle kFrontRightEncoderOffset = Rotations.of(0.35867968753); //0.34667968753
+        private static final Angle kFrontRightEncoderOffset = Rotations.of(0.35567968753); // 0.34667968753
         private static final boolean kFrontRightSteerMotorInverted = false;
         private static final boolean kFrontRightEncoderInverted = false;
 

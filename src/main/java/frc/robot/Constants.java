@@ -9,7 +9,6 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N2;
-import edu.wpi.first.wpilibj2.command.Subsystem;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import static edu.wpi.first.units.Units.MetersPerSecond;
@@ -26,13 +25,13 @@ import frc.robot.subsystems.LimelightSubsystem;
 public final class Constants {
     public static class SubsystemConstants {
         public static final boolean useDrive = true;
-        public static final boolean useTurret = true;
-        public static final boolean useHopper = true;
-        public static final boolean useIntake = true;
-        public static final boolean useShooter = true;
+        public static final boolean useTurret = false;
+        public static final boolean useHopper = false;
+        public static final boolean useIntake = false;
+        public static final boolean useShooter = false;
         public static final boolean useClimber = true;
-        public static final boolean useHood = true;
-        public static final boolean signalLoggerOn = false;
+        public static final boolean useHood = false;
+        public static final boolean signalLoggerOn = true;
         public static final boolean demoMode = false;
     }                      
 
@@ -123,18 +122,19 @@ public final class Constants {
 
         public static final Trigger trenchOrientation = SubsystemConstants.demoMode ? new Trigger(() -> false)
                 : new Trigger(m_driveJoystick.getHID()::getAButton);
-        public static final Trigger intakeTrigger = new Trigger(m_driveJoystick.axisGreaterThan(2, 0.2));
+        public static final Trigger intakeTrigger = new Trigger(m_driveJoystick.axisGreaterThan(3, 0.2));
         public static final Trigger wiggleTrigger = new Trigger(m_opJoystick.axisGreaterThan(2, 0.2));
         // public static final Trigger stopShooterTrigger = new
         // Trigger(m_driveJoystick.getHID()::getBButton);
         public static final Trigger magicShooterTrigger = m_opJoystick.axisGreaterThan(3, 0.2);
+        public static final Trigger oldMagicShooterTrigger = m_opJoystick.povLeft(); // TODO: Change maybe
         public static final Trigger ShooterNetworkTablesModeTrigger = new Trigger(m_opJoystick.getHID()::getYButton);
         // public static final Trigger runTurretTrigger = new
         // Trigger(m_driveJoystick.getHID()::[]); (USED)
-        public static final Trigger calibrateTurretTrigger = new Trigger(
-                m_driveJoystick.getHID()::getRightBumperButton);
+        // public static final Trigger calibrateTurretTrigger = new Trigger(
+        //         m_driveJoystick.getHID()::getRightBumperButton);
         public static final Trigger setFieldCentricTrigger = new Trigger(m_driveJoystick.getHID()::getBackButton);
-        public static final Trigger yuckTrigger = new Trigger(m_driveJoystick.getHID()::getLeftBumperButton);
+        public static final Trigger yuckTrigger = new Trigger(m_driveJoystick.getHID()::getRightBumperButton);
         public static final Trigger manualHopperTrigger = new Trigger(m_opJoystick.getHID()::getAButton);
         public static final Trigger climbUpTrigger = m_opJoystick.povUp();
         public static final Trigger goSteadyTrigger = m_driveJoystick.povUp();
@@ -171,6 +171,7 @@ public final class Constants {
     public static class ShooterConstants {
         public static final double defaultShootingSpeed = 54.2; // rotations per second
         public static final double idleSpeed = 10; // rotations per second
+        public static final double yuckSpeed = -10; 
         public static final double kP0 = 0.7;
         public static final double kP1 = 0.75;
         public static final double kP2 = 0.8;
@@ -216,6 +217,7 @@ public final class Constants {
 
         public static final double shooterErrorThreshold = 4;
         public static final double shooterStableErrorThreshold = 2;
+        public static final double its_liKe_the_error_ThreshOld_But_ReaLly_Long_And_Tells_Us_If_The_Shooter_Wheel_SpEed_Is_Below_THe_Speed_ThAt_Is_When_The_SHooter_Wheel_Is_At_ThE_Speed_For_Shooting_OH_WAIT_It_ActUally_Is_WheN_The_ShoOtEr_WheeL_Speed_Is_At_The_Speed_When_We_Think_We_have_made_a_shot = 3.5;
 
         public static InterpolatingDoubleTreeMap createTurretAngleFudge() {
             InterpolatingDoubleTreeMap output = new InterpolatingDoubleTreeMap();
@@ -278,7 +280,7 @@ public final class Constants {
     }
 
     public static class HopperConstants {
-        public static final double spinnerSpeed = .7;
+        public static final double spinnerSpeed = .7; //.7;
         public static final double uplifterSpeed = 80; // rotations per second
         public static final double reverseUplifterSpeed = -20;
 
